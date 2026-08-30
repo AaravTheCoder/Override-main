@@ -146,9 +146,15 @@ void redRight() {
     // pros::delay(500);
     // claw.move_velocity(0);
     chassis.setPose(0, 0, 0);
+    chassis.turnToHeading(45, 1000);
+    cascade(200, 1000); 
     chassis.moveToPoint(0, 10, 1000);
+    claw.move_velocity(200);
+
 }
 void skills(){
+    chassis.moveToPoint(0, 30, 1000);
+
 
 }
 
