@@ -146,10 +146,24 @@ void redRight() {
     // pros::delay(500);
     // claw.move_velocity(0);
     chassis.setPose(0, 0, 0);
-    chassis.turnToHeading(45, 1000);
-    cascade(200, 1000); 
-    chassis.moveToPoint(0, 10, 1000);
-    claw.move_velocity(200);
+    chassis.moveToPose(11, 22, 4.85, 2000); 
+    pros::delay(3000); 
+    claw.move_velocity(200); 
+    pros::delay(2000); 
+    chassis.moveToPoint(20, 20, 1000); 
+    //chassis.
+    //chassis.turnToHeading(90, 1000);
+    //chassis.moveToPoint(0, -30, 1000); 
+    //chassis.moveToPose(12, 0, 85, 2000); 
+
+
+    //claw.move_velocity(200);
+   // cascade(, ); 
+    //timeout(5); 
+    //claw.move_velocity(200);
+
+   //chassis.moveToPoint(0, 10, 1000);
+    //claw.move_velocity(200);
 
 }
 void skills(){
