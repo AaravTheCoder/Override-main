@@ -128,58 +128,56 @@ void cascade(float speed, int time) {
 }
 void redLeft() {
 
+    /*chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
+    chassis.turnToHeading(85, 1000);
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
+    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});*/
 }
+
 void redRight() {
-    // // Start at current position
-    // chassis.setPose(0, 0, 0);
-
-    // // Turn 45 degrees to the right
-    // chassis.turnToHeading(45, 1000);
-
-    // cascade(200, 1000); 
-
-    // // Move forward 12 inches
-    // chassis.moveToPoint(0, 12, 1500); 
-
-    // // Release/open claw
-    // claw.move_velocity(200);
-    // pros::delay(500);
-    // claw.move_velocity(0);
+    // sets break mode for claw
+    claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     chassis.setPose(0, 0, 0);
-    chassis.moveToPose(11, 22, 4.85, 2000); 
+    // makes sure claw keeps close
+    claw.move_velocity(-50);
+    pros::delay(200);
+    claw.move_velocity(0);
+    // scores pin
+    cascade(-200, 700);
+    chassis.moveToPose(11, 22, 5, 2000, {.earlyExitRange = .5}); 
     pros::delay(3000); 
+    cascade(200, 800);
+    pros::delay(200);
     claw.move_velocity(200); 
-    pros::delay(2000); 
-    chassis.moveToPoint(20, 20, 1000); 
-    //chassis.
-    //chassis.turnToHeading(90, 1000);
-    //chassis.moveToPoint(0, -30, 1000); 
-    //chassis.moveToPose(12, 0, 85, 2000); 
-
-
-    //claw.move_velocity(200);
-   // cascade(, ); 
-    //timeout(5); 
-    //claw.move_velocity(200);
-
-   //chassis.moveToPoint(0, 10, 1000);
-    //claw.move_velocity(200);
-
+    pros::delay(50);
+    // toggle twice */
+    chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
+    chassis.turnToHeading(85, 1000);
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
+    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
 }
 void skills(){
-    chassis.moveToPoint(0, 30, 1000);
-
+    //chassis.turnToHeading(105, 500);
+    //pros::delay(50); 
+    chassis.moveToPose(-33.68, 15.53, -66.62, 3000);
 
 }
 
 void toggle_pin() {
-
+chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
+    chassis.turnToHeading(85, 1000);
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
+    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
 }
 
 void autonomous() {
-    // redLeft();
-    redRight(); // does one time
-    // skills();
+    //redRight();
+    //redLeft(); // does one time
+    //skills();
+    toggle_pin(); 
 }
 
 /**
