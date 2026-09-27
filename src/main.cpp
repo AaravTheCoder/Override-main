@@ -11,10 +11,13 @@
 // controller
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 // motor groups
-pros::MotorGroup leftMotors({-20, -8}, pros::MotorGearset::blue);
-pros::MotorGroup rightMotors({11, 2}, pros::MotorGearset::blue);
-// Inertial Sensor on port 8
-pros::Imu imu(8);
+pros::MotorGroup leftMotors({20, 11}, pros::MotorGearset::blue);
+pros::MotorGroup rightMotors({-8, -2}, pros::MotorGearset::blue);
+pros::Motor leftGreen(-15, pros::MotorGearset::green); 
+pros::Motor rightGreen(6, pros::MotorGearset::green); 
+
+// Inertial Sensor on port 13
+pros::Imu imu(13); 
 // tracking wheels
 // horizontal tracking wheel encoder. Rotation sensor, port 8, not reversed
 pros::Rotation horizontalEnc(0);
@@ -34,10 +37,11 @@ int deadband(int value) {
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&leftMotors, // left motor group
                               &rightMotors, // right motor group
+                              // half motor group
                               10, // 10 inch track width
                               lemlib::Omniwheel::NEW_275, // using new 2.75" omnis
                               360, // drivetrain rpm is 360
-                              2 // horizontal drift is 2. If we had traction wheels, it would have been 8
+                              2 // horizontal drift is 2. If we had traction wheels, it would have been 8 
 );
 // lateral motion controller
 lemlib::ControllerSettings linearController(11.3, // proportional gain (kP)
@@ -184,36 +188,62 @@ void autonomous() {
  * Runs in driver control
  */
 void opcontrol() {
-    claw.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD); 
-    cascade1.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD); 
-    cascade2.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD); 
-    //controller
-    //loop to continously update motors
-    chassis.setBrakeMode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_COAST); 
+    claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    cascade1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    cascade2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+
     while (true) {
-        // get joystick positions
-        int leftY = deadband(controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y));
-        int rightX = deadband(controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X));
-        // move the chassis with curvature drive
-        chassis.arcade(leftY, 0.9 * rightX);
-        // buttons for controller
-        // Control Intake using shoulder buttons (L1/L2)
+
+        // Controller
+        int leftY = deadband(
+            controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)
+        );
+
+        int rightX = deadband(
+            controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X)
+        );
+
+        // Arcade drive
+        int leftPower = leftY + rightX;
+        int rightPower = leftY - rightX;
+
+        // Limit motor power
+        if (leftPower > 127) leftPower = 127;
+        if (leftPower < -127) leftPower = -127;
+
+        if (rightPower > 127) rightPower = 127;
+        if (rightPower < -127) rightPower = -127;
+
+        // Blue drivetrain motors
+        leftMotors.move(leftPower);
+        rightMotors.move(rightPower);
+
+        // Green drivetrain motors
+        leftGreen.move(leftPower);
+        rightGreen.move(rightPower);
+
+        // Mechanisms
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
             claw.move_velocity(-200);
-        } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+        }
+        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
             claw.move_velocity(200);
-        } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+        }
+        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
             cascade1.move_velocity(-200);
             cascade2.move_velocity(-200);
-        } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+        }
+        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
             cascade1.move_velocity(200);
             cascade2.move_velocity(200);
-        } else {
+        }
+        else {
             cascade1.move_velocity(0);
             cascade2.move_velocity(0);
             claw.move_velocity(0);
         }
-        // delay to save resources
+
         pros::delay(10);
     }
 }
+
