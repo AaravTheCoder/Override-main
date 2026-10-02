@@ -87,7 +87,8 @@ lemlib::ExpoDriveCurve steerCurve(3, // joystick deadband out of 127
 lemlib::Chassis chassis(drivetrain, linearController, angularController, sensors, &throttleCurve, &steerCurve);
 pros::Motor cascade1(1);
 pros::Motor cascade2(-10);
-pros::Motor claw(16);
+//pros::Motor claw(16);
+const int CASCADE_SPEED = 100;
 
 
 void initialize() {
@@ -155,12 +156,18 @@ void redRight() {
     pros::delay(200);
     claw.move_velocity(200); 
     pros::delay(50);
+    /*grabs next pin/cup
+    claw.move_velocity(200); 
+    chassis.moveToPose(); 
+    claw.move_velocity(-50); 
+    chassis.moveToPose(); */
+
     // toggle twice */
-    chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
+    /*chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
     chassis.turnToHeading(85, 1000);
     chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
     chassis.moveToPoint(3, .36, 1000, {.forwards = true});
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});*/
 }
 void skills(){
     //chassis.turnToHeading(105, 500);
@@ -178,10 +185,10 @@ chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2})
 }
 
 void autonomous() {
-    //redRight();
+    redRight();
     //redLeft(); // does one time
     //skills();
-    toggle_pin(); 
+    //toggle_pin(); 
 }
 
 /**
@@ -204,8 +211,8 @@ void opcontrol() {
         );
 
         // Arcade drive
-        int leftPower = leftY + rightX;
-        int rightPower = leftY - rightX;
+        int leftPower = leftY - rightX;
+        int rightPower = leftY + rightX;
 
         // Limit motor power
         if (leftPower > 127) leftPower = 127;
@@ -221,8 +228,34 @@ void opcontrol() {
         // Green drivetrain motors
         leftGreen.move(leftPower);
         rightGreen.move(rightPower);
-
+         
         // Mechanisms
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+            claw.move_velocity(-200);
+        }
+        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+            claw.move_velocity(200);
+        }
+        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+            cascade1.move_velocity(-CASCADE_SPEED);
+            cascade2.move_velocity(-CASCADE_SPEED);
+        }
+        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+            cascade1.move_velocity(CASCADE_SPEED);
+            cascade2.move_velocity(CASCADE_SPEED);
+        }
+        else {
+            cascade1.move_velocity(0);
+            cascade2.move_velocity(0);
+            claw.move_velocity(0);
+        }
+
+        pros::delay(10);
+    }
+
+}
+
+        /* Mechanisms
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
             claw.move_velocity(-200);
         }
@@ -245,5 +278,5 @@ void opcontrol() {
 
         pros::delay(10);
     }
-}
+} */
 
