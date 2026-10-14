@@ -13,8 +13,8 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 // motor groups
 pros::MotorGroup leftMotors({20, 11}, pros::MotorGearset::blue);
 pros::MotorGroup rightMotors({-8, -2}, pros::MotorGearset::blue);
-pros::Motor leftGreen(-15, pros::MotorGearset::green); 
-pros::Motor rightGreen(6, pros::MotorGearset::green); 
+pros::Motor leftGreen(15, pros::MotorGearset::green); 
+pros::Motor rightGreen(-6, pros::MotorGearset::green); 
 
 // Inertial Sensor on port 13
 pros::Imu imu(13); 
@@ -87,8 +87,9 @@ lemlib::ExpoDriveCurve steerCurve(3, // joystick deadband out of 127
 lemlib::Chassis chassis(drivetrain, linearController, angularController, sensors, &throttleCurve, &steerCurve);
 pros::Motor cascade1(1);
 pros::Motor cascade2(-10);
-//pros::Motor claw(16);
-const int CASCADE_SPEED = 100;
+pros::Motor toggles(16); 
+pros::adi::DigitalOut clawPiston('A');
+const int CASCADE_SPEED = 120;
 
 
 void initialize() {
@@ -141,53 +142,94 @@ void redLeft() {
 }
 
 void redRight() {
-    // sets break mode for claw
-    claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    chassis.setPose(0, 0, 0);
-    // makes sure claw keeps close
-    claw.move_velocity(-50);
-    pros::delay(200);
-    claw.move_velocity(0);
-    // scores pin
-    cascade(-200, 700);
-    chassis.moveToPose(11, 22, 5, 2000, {.earlyExitRange = .5}); 
-    pros::delay(3000); 
-    cascade(200, 800);
-    pros::delay(200);
-    claw.move_velocity(200); 
-    pros::delay(50);
-    /*grabs next pin/cup
-    claw.move_velocity(200); 
-    chassis.moveToPose(); 
-    claw.move_velocity(-50); 
-    chassis.moveToPose(); */
 
-    // toggle twice */
+    // sets break mode for claw
+    //claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    //chassis.set_velocity(200); 
+    chassis.setPose(0, 0, 0);
+    chassis.moveToPose(-7.67, 3.73, -66.83, 2000, {.forwards = false, .earlyExitRange = .5}); 
+    toggles.move_velocity(-200); 
+    /*pros::delay(2000); 
+    chassis.moveToPose(5, -3, -65.44, 1500, {.forwards = false, .earlyExitRange = .5, .lead = 0.3}); 
+    //pros::delay(2000); 
+    chassis.moveToPose(-6.20, 2.41, -62.57,  2000, {.forwards = false, .earlyExitRange = .5, .lead = 0.3}); 
+    //pros::delay(2000); 
+    chassis.moveToPose(3.83, -1.93, -65.44, 2000, {.forwards = false, .earlyExitRange = .5, .lead = 0.3});*/
+    
+
+   /* clawPiston.set_value(true);
+    pros::delay(2000); 
+    cascade(-CASCADE_SPEED, 700); */
+    //cascade()
+    /*chassis.moveToPose(0, 0, 0, 1000, {.forwards = false, .earlyExitRange = .5}); 
+    pros::delay(2000); 
+    chassis.moveToPose(-6.7, 8.17, -58.56, 1000, {.forwards = false, .earlyExitRange = .5});
+    pros::delay(2000); 
+    chassis.moveToPose(3.35, -0.95, -61.48, 1000, {.forwards = false, .earlyExitRange = .5});
+    pros::delay(2000); 
+    chassis.moveToPose(-5.46, 5.03, -54.75, 1000, {.forwards = false, .earlyExitRange = .5});*/
+
+
+    /*cascade(-CASCADE_SPEED, 500); 
+    cascade(CASCADE_SPEED, 500); 
+    chassis.moveToPose(0, 0, 0, 2000, {.forwards = false, .earlyExitRange = .5});
+    pros::delay(2000); 
+    chassis.moveToPose(-5.46, 5.03, -54.75, 5000, {.forwards = false, .earlyExitRange = .5});
+    pros::delay(2000); 
+    chassis.moveToPose(3.35, -0.95, -61.48, 5000, {.forwards = false, .earlyExitRange = .5});
+    pros::delay(2000); 
+    chassis.moveToPose(-5.46, 5.03, -54.75, 5000, {.forwards = false, .earlyExitRange = .5});
+    pros::delay(2000); 
+    chassis.moveToPose(3.35, -0.95, -61.48, 5000, {.forwards = false, .earlyExitRange = .5});*/
+    
+    //cascade(CASCADE_SPEED, 1000);
     /*chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
     chassis.turnToHeading(85, 1000);
     chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
     chassis.moveToPoint(3, .36, 1000, {.forwards = true});
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});**/
+}
+    /*chassis.turnToHeading(85, 1000);
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
+    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
     chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});*/
-}
-void skills(){
-    //chassis.turnToHeading(105, 500);
-    //pros::delay(50); 
-    chassis.moveToPose(-33.68, 15.53, -66.62, 3000);
+    /*chassis.moveToPose(0, 0, 0, 2000, {.forwards = false, .earlyExitRange = .5});
+    chassis.moveToPose(-15.25, 14.29, -50.44, 2000, {.earlyExitRange=.5}); 
+    clawPiston.set_value(true);
+    pros::delay(2000);
+    clawPiston.set_value(false);*/
+    /*toggles twice
+    chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
+    chassis.turnToHeading(85, 1000);
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
+    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
+    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
+}*/
+/*void skills(){
+    chassis.setPose(0, 0, 0);
+    chassis.moveToPose(-3, 14.33, -41.58, 2000, {.earlyExitRange = .5}); 
+    pros::delay(2000); 
+    clawPiston.set_value(true);
+    pros::delay(2000); 
+    cascade(-CASCADE_SPEED, 700); 
+    chassis.moveToPose(0, 0, 0, 2000, {.forwards = false, .earlyExitRange = .5}); 
+    chassis.moveToPose(-33.58, 16.76, -58.28, 2000, {.forwards = false, .earlyExitRange = .5}); 
 
-}
+    //chassis.moveToPose(2000, {.earlyExitRange = .5}))
+}*/
 
-void toggle_pin() {
+/*void toggle_pin() {
 chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
     chassis.turnToHeading(85, 1000);
     chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
     chassis.moveToPoint(3, .36, 1000, {.forwards = true});
     chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
-}
+}*/
 
 void autonomous() {
     redRight();
     //redLeft(); // does one time
-    //skills();
+    //skills(); 
     //toggle_pin(); 
 }
 
@@ -195,7 +237,9 @@ void autonomous() {
  * Runs in driver control
  */
 void opcontrol() {
-    claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    bool l1Pressed = false;
+    bool pistonExtended = false;
+    //claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     cascade1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     cascade2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
 
@@ -211,8 +255,8 @@ void opcontrol() {
         );
 
         // Arcade drive
-        int leftPower = leftY - rightX;
-        int rightPower = leftY + rightX;
+        int leftPower = leftY - rightX * 0.9;
+        int rightPower = leftY + rightX * 0.9;
 
         // Limit motor power
         if (leftPower > 127) leftPower = 127;
@@ -230,12 +274,24 @@ void opcontrol() {
         rightGreen.move(rightPower);
          
         // Mechanisms
+        /*if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+        clawPiston.set_value(false);   // extend piston*/
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-            claw.move_velocity(-200);
+        if (!l1Pressed) {
+        pistonExtended = !pistonExtended;
+        clawPiston.set_value(!pistonExtended);
+        l1Pressed = true;
         }
-        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-            claw.move_velocity(200);
+    } else {
+        l1Pressed = false;
+    }
+        /*else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+        clawPiston.set_value(true);  // retract piston
+        //pros::delay(1000); */
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+        toggles.move_velocity(-200); 
         }
+
         else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
             cascade1.move_velocity(-CASCADE_SPEED);
             cascade2.move_velocity(-CASCADE_SPEED);
@@ -247,7 +303,7 @@ void opcontrol() {
         else {
             cascade1.move_velocity(0);
             cascade2.move_velocity(0);
-            claw.move_velocity(0);
+            //claw.move_velocity(0);
         }
 
         pros::delay(10);
