@@ -85,7 +85,7 @@ lemlib::ExpoDriveCurve steerCurve(3, // joystick deadband out of 127
 );
 // create the chassis
 lemlib::Chassis chassis(drivetrain, linearController, angularController, sensors, &throttleCurve, &steerCurve);
-pros::Motor cascade1(1);
+pros::Motor cascade1(1); 
 pros::Motor cascade2(-10);
 pros::Motor toggles(16); 
 pros::adi::DigitalOut clawPiston('A');
@@ -146,16 +146,14 @@ void redRight() {
     // sets break mode for claw
     //claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     //chassis.set_velocity(200); 
-    chassis.setPose(0, 0, 0);
-    chassis.moveToPose(-7.67, 3.73, -66.83, 2000, {.forwards = false, .earlyExitRange = .5}); 
-    toggles.move_velocity(-200); 
-    /*pros::delay(2000); 
-    chassis.moveToPose(5, -3, -65.44, 1500, {.forwards = false, .earlyExitRange = .5, .lead = 0.3}); 
-    //pros::delay(2000); 
-    chassis.moveToPose(-6.20, 2.41, -62.57,  2000, {.forwards = false, .earlyExitRange = .5, .lead = 0.3}); 
-    //pros::delay(2000); 
-    chassis.moveToPose(3.83, -1.93, -65.44, 2000, {.forwards = false, .earlyExitRange = .5, .lead = 0.3});*/
-    
+    chassis.setPose(0, 0, 0); 
+    toggles.move_velocity(-200);  // Start toggles motor
+    pros::delay(500);             // Run for 500 ms
+    toggles.move_velocity(0);     // Stop toggles motor
+    cascade.move_velocity(-200); 
+    chassis.moveToPose(-7.6, y, theta, 2000, {.forwards = false, .earlyExitRange = .5}); 
+
+  
 
    /* clawPiston.set_value(true);
     pros::delay(2000); 
@@ -237,12 +235,6 @@ void autonomous() {
  * Runs in driver control
  */
 void opcontrol() {
-    bool l1Pressed = false;
-    bool pistonExtended = false;
-    //claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    cascade1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    cascade2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-
     while (true) {
 
         // Controller
@@ -276,23 +268,24 @@ void opcontrol() {
         // Mechanisms
         /*if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
         clawPiston.set_value(false);   // extend piston*/
+         // Claw piston: L1 extends, L2 retracts
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-        if (!l1Pressed) {
-        pistonExtended = !pistonExtended;
-        clawPiston.set_value(!pistonExtended);
-        l1Pressed = true;
+            clawPiston.set_value(false);  // Extend claw
         }
-    } else {
-        l1Pressed = false;
-    }
-        /*else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-        clawPiston.set_value(true);  // retract piston
-        //pros::delay(1000); */
-        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-        toggles.move_velocity(-200); 
+        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+            clawPiston.set_value(true);   // Retract claw
         }
 
-        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+        // Toggles motor: Button A
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
+            toggles.move_velocity(200);
+        }
+        else {
+            toggles.move_velocity(0);
+        }
+
+        // Cascade mechanism: R1 and R2
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
             cascade1.move_velocity(-CASCADE_SPEED);
             cascade2.move_velocity(-CASCADE_SPEED);
         }
@@ -302,37 +295,17 @@ void opcontrol() {
         }
         else {
             cascade1.move_velocity(0);
-            cascade2.move_velocity(0);
-            //claw.move_velocity(0);
+            cascade2.move_velocity(0); 
         }
+
+
+    cascade1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    cascade2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+
 
         pros::delay(10);
     }
 
 }
 
-        /* Mechanisms
-        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-            claw.move_velocity(-200);
-        }
-        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-            claw.move_velocity(200);
-        }
-        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-            cascade1.move_velocity(-200);
-            cascade2.move_velocity(-200);
-        }
-        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-            cascade1.move_velocity(200);
-            cascade2.move_velocity(200);
-        }
-        else {
-            cascade1.move_velocity(0);
-            cascade2.move_velocity(0);
-            claw.move_velocity(0);
-        }
-
-        pros::delay(10);
-    }
-} */
 
