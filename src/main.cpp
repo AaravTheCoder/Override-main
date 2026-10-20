@@ -148,10 +148,10 @@ void redRight() {
     //chassis.set_velocity(200); 
     chassis.setPose(0, 0, 0); 
     toggles.move_velocity(-200);  // Start toggles motor
-    pros::delay(500);             // Run for 500 ms
+    pros::delay(1000);             // Run for 500 ms
     toggles.move_velocity(0);     // Stop toggles motor
-    cascade.move_velocity(-200); 
-    chassis.moveToPose(-7.6, y, theta, 2000, {.forwards = false, .earlyExitRange = .5}); 
+    pros::delay(2000);    
+    chassis.moveToPose(6.72, 11.74, -334.37, 2000, {.forwards = false, .earlyExitRange = .5}); 
 
   
 
