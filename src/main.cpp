@@ -141,79 +141,152 @@ void redLeft() {
     chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});*/
 }
 
+
 void redRight() {
+    chassis.setPose(0, 0, 0);
 
-    // sets break mode for claw
-    //claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    //chassis.set_velocity(200); 
-    chassis.setPose(0, 0, 0); 
-    toggles.move_velocity(-200);  // Start toggles motor
-    pros::delay(1000);             // Run for 500 ms
-    toggles.move_velocity(0);     // Stop toggles motor
-    pros::delay(2000);    
-    chassis.moveToPose(6.72, 11.74, -334.37, 2000, {.forwards = false, .earlyExitRange = .5}); 
+    chassis.moveToPose(-0.08, 7.81, 0.54, 2000);
+    pros::delay(2000);
 
-  
-
-   /* clawPiston.set_value(true);
-    pros::delay(2000); 
-    cascade(-CASCADE_SPEED, 700); */
-    //cascade()
-    /*chassis.moveToPose(0, 0, 0, 1000, {.forwards = false, .earlyExitRange = .5}); 
-    pros::delay(2000); 
-    chassis.moveToPose(-6.7, 8.17, -58.56, 1000, {.forwards = false, .earlyExitRange = .5});
-    pros::delay(2000); 
-    chassis.moveToPose(3.35, -0.95, -61.48, 1000, {.forwards = false, .earlyExitRange = .5});
-    pros::delay(2000); 
-    chassis.moveToPose(-5.46, 5.03, -54.75, 1000, {.forwards = false, .earlyExitRange = .5});*/
-
-
-    /*cascade(-CASCADE_SPEED, 500); 
-    cascade(CASCADE_SPEED, 500); 
-    chassis.moveToPose(0, 0, 0, 2000, {.forwards = false, .earlyExitRange = .5});
-    pros::delay(2000); 
-    chassis.moveToPose(-5.46, 5.03, -54.75, 5000, {.forwards = false, .earlyExitRange = .5});
-    pros::delay(2000); 
-    chassis.moveToPose(3.35, -0.95, -61.48, 5000, {.forwards = false, .earlyExitRange = .5});
-    pros::delay(2000); 
-    chassis.moveToPose(-5.46, 5.03, -54.75, 5000, {.forwards = false, .earlyExitRange = .5});
-    pros::delay(2000); 
-    chassis.moveToPose(3.35, -0.95, -61.48, 5000, {.forwards = false, .earlyExitRange = .5});*/
-    
-    //cascade(CASCADE_SPEED, 1000);
-    /*chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
-    chassis.turnToHeading(85, 1000);
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
-    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});**/
-}
-    /*chassis.turnToHeading(85, 1000);
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
-    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});*/
-    /*chassis.moveToPose(0, 0, 0, 2000, {.forwards = false, .earlyExitRange = .5});
-    chassis.moveToPose(-15.25, 14.29, -50.44, 2000, {.earlyExitRange=.5}); 
     clawPiston.set_value(true);
     pros::delay(2000);
-    clawPiston.set_value(false);*/
-    /*toggles twice
-    chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
-    chassis.turnToHeading(85, 1000);
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
-    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
-}*/
+
+    cascade(-200, 800);
+    pros::delay(1000);
+
+    chassis.moveToPose(0, 0, 0, 1000,
+        {.forwards = false, .earlyExitRange = 0.5});
+    pros::delay(1000);
+
+    cascade(200, 800);
+
+    // Turn right 60 degrees
+    chassis.turnToHeading(-60, 1000);
+    pros::delay(1000); 
+
+    // Move forward 10 inches
+    double x = chassis.getPose().x;
+    double y = chassis.getPose().y;
+    double angle = chassis.getPose().theta * M_PI / 180.0;
+
+    double targetX = x + 10 * sin(angle);
+    double targetY = y + 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 2000);
+    pros::delay(500);
+
+    // Move backward 10 inches
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x - 10 * sin(angle);
+    targetY = y - 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 2000,
+        {.forwards = false});
+    pros::delay(500);
+
+    // Move forward 10 inches again
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 10 * sin(angle);
+    targetY = y + 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 2000);
+    pros::delay(500);
+
+    // Move backward 10 inches again
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x - 10 * sin(angle);
+    targetY = y - 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 2000,
+        {.forwards = false});
+}
+
 /*void skills(){
     chassis.setPose(0, 0, 0);
-    chassis.moveToPose(-3, 14.33, -41.58, 2000, {.earlyExitRange = .5}); 
-    pros::delay(2000); 
-    clawPiston.set_value(true);
-    pros::delay(2000); 
-    cascade(-CASCADE_SPEED, 700); 
-    chassis.moveToPose(0, 0, 0, 2000, {.forwards = false, .earlyExitRange = .5}); 
-    chassis.moveToPose(-33.58, 16.76, -58.28, 2000, {.forwards = false, .earlyExitRange = .5}); 
 
-    //chassis.moveToPose(2000, {.earlyExitRange = .5}))
+    chassis.moveToPose(-0.08, 7.81, 0.54, 2000);
+    pros::delay(2000);
+
+    clawPiston.set_value(true);
+    pros::delay(2000);
+
+    cascade(-200, 800);
+    pros::delay(1000);
+
+    chassis.moveToPose(0, 0, 0, 1000,
+        {.forwards = false, .earlyExitRange = 0.5});
+    pros::delay(1000);
+
+    cascade(200, 800);
+
+    // Turn right 60 degrees
+    chassis.turnToHeading(-60, 1000);
+    pros::delay(1000); 
+
+    // Move forward 10 inches
+    double x = chassis.getPose().x;
+    double y = chassis.getPose().y;
+    double angle = chassis.getPose().theta * M_PI / 180.0;
+
+    double targetX = x + 10 * sin(angle);
+    double targetY = y + 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 2000);
+    pros::delay(500);
+
+    // Move backward 10 inches
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x - 10 * sin(angle);
+    targetY = y - 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 2000,
+        {.forwards = false});
+    pros::delay(500);
+
+    // Move forward 10 inches again
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 10 * sin(angle);
+    targetY = y + 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 2000);
+    pros::delay(500);
+
+    // Move backward 10 inches again
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x - 10 * sin(angle);
+    targetY = y - 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 2000,
+        {.forwards = false});
+pros::delay(1000); 
+double angle = chassis.getPose().theta * M_PI / 180.0;
+double x = chassis.getPose().x;
+double y = chassis.getPose().y;
+
+chassis.moveToPoint(
+    x + 20 * sin(angle),
+    y + 20 * cos(angle),
+    3000,
+    {.forwards = true}
+);
 }*/
 
 /*void toggle_pin() {
