@@ -180,8 +180,8 @@ void redRight() {
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
 
-    targetX = x - 10 * sin(angle);
-    targetY = y - 10 * cos(angle);
+    targetX = x - 14 * sin(angle);
+    targetY = y - 14 * cos(angle);
 
     chassis.moveToPoint(targetX, targetY, 2000,
         {.forwards = false});
@@ -203,8 +203,8 @@ void redRight() {
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
 
-    targetX = x - 10 * sin(angle);
-    targetY = y - 10 * cos(angle);
+    targetX = x - 14 * sin(angle);
+    targetY = y - 14 * cos(angle);
 
     chassis.moveToPoint(targetX, targetY, 2000,
         {.forwards = false});
@@ -248,8 +248,8 @@ void redRight() {
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
 
-    targetX = x - 10 * sin(angle);
-    targetY = y - 10 * cos(angle);
+    targetX = x - 14 * sin(angle);
+    targetY = y - 14 * cos(angle);
 
     chassis.moveToPoint(targetX, targetY, 2000,
         {.forwards = false});
@@ -271,8 +271,8 @@ void redRight() {
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
 
-    targetX = x - 10 * sin(angle);
-    targetY = y - 10 * cos(angle);
+    targetX = x - 14 * sin(angle);
+    targetY = y - 14 * cos(angle);
 
     chassis.moveToPoint(targetX, targetY, 2000,
         {.forwards = false});
