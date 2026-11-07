@@ -8,13 +8,18 @@
 #include <iterator>
 #include <cmath>
 #include "pros/screen.hpp"
+#include "pros/distance.hpp"
+
 // controller
 pros::Controller controller(pros::E_CONTROLLER_MASTER);
 // motor groups
 pros::MotorGroup leftMotors({20, 11}, pros::MotorGearset::blue);
-pros::MotorGroup rightMotors({-8, -2}, pros::MotorGearset::blue);
+pros::MotorGroup rightMotors({-7, -2}, pros::MotorGearset::blue);
 pros::Motor leftGreen(15, pros::MotorGearset::green); 
 pros::Motor rightGreen(-6, pros::MotorGearset::green); 
+
+//distance sensor port 12
+pros::Distance distanceSensor(12);
 
 // Inertial Sensor on port 13
 pros::Imu imu(13); 
@@ -87,7 +92,7 @@ lemlib::ExpoDriveCurve steerCurve(3, // joystick deadband out of 127
 lemlib::Chassis chassis(drivetrain, linearController, angularController, sensors, &throttleCurve, &steerCurve);
 pros::Motor cascade1(1); 
 pros::Motor cascade2(-10);
-pros::Motor toggles(16); 
+pros::Motor intake(16); 
 pros::adi::DigitalOut clawPiston('A');
 const int CASCADE_SPEED = 120;
 
@@ -95,15 +100,22 @@ const int CASCADE_SPEED = 120;
 void initialize() {
     chassis.calibrate();
 
-    pros::Task screenTask([]() {
-        while (true) {
-            lemlib::Pose pose = chassis.getPose();
-            pros::screen::print(pros::E_TEXT_MEDIUM, 1, "X: %.2f     ",pose.x);
-            pros::screen::print(pros::E_TEXT_MEDIUM, 2, "Y: %.2f     ", pose.y);
-            pros::screen::print(pros::E_TEXT_MEDIUM, 3, "Theta: %.2f     ", pose.theta);
-            pros::delay(50);
-        }
-    });
+pros::Task screenTask([]() {
+    while (true) {
+        lemlib::Pose pose = chassis.getPose();
+
+        // Display robot coordinates
+        pros::screen::print(pros::E_TEXT_MEDIUM, 1, "X: %.2f", pose.x);
+        pros::screen::print(pros::E_TEXT_MEDIUM, 2, "Y: %.2f", pose.y);
+        pros::screen::print(pros::E_TEXT_MEDIUM, 3, "Theta: %.2f", pose.theta);
+
+        // Display distance sensor reading
+        int distance = distanceSensor.get_distance();
+        pros::screen::print(pros::E_TEXT_MEDIUM, 4, "Distance: %d mm", distance);
+
+        pros::delay(100);
+    }
+});
 }
 /**
  * Runs while the robot is disabled
@@ -134,35 +146,29 @@ void cascade(float speed, int time) {
 }
 void redLeft() {
 
-    /*chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
-    chassis.turnToHeading(85, 1000);
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
-    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});*/
-}
+ chassis.setPose(0, 0, 0);
 
+    chassis.moveToPose(-0.08, 9, 0.54, 2000);
+    pros::delay(500);
 
-void redRight() {
-    chassis.setPose(0, 0, 0);
+    cascade(-200, 300); 
+    pros::delay(300); 
 
-    chassis.moveToPose(-0.08, 7.81, 0.54, 2000);
-    pros::delay(2000);
+    cascade(200, 300); 
+    pros::delay(300); 
 
-    clawPiston.set_value(true);
-    pros::delay(2000);
+    intake.move_velocity(-200); 
+    pros::delay(1200); 
+    
+    intake.move_velocity(0); 
+    pros::delay(200); 
 
-    cascade(-200, 800);
-    pros::delay(1000);
-
-    chassis.moveToPose(0, 0, 0, 1000,
-        {.forwards = false, .earlyExitRange = 0.5});
-    pros::delay(1000);
-
-    cascade(200, 800);
+    chassis.moveToPose(0, 0, 0, 1000,{.forwards = false, .earlyExitRange = 0.5});
+    pros::delay(300); 
 
     // Turn right 60 degrees
     chassis.turnToHeading(-60, 1000);
-    pros::delay(1000); 
+    pros::delay(300); 
 
     // Move forward 10 inches
     double x = chassis.getPose().x;
@@ -172,10 +178,10 @@ void redRight() {
     double targetX = x + 10 * sin(angle);
     double targetY = y + 10 * cos(angle);
 
-    chassis.moveToPoint(targetX, targetY, 2000);
-    pros::delay(500);
+    chassis.moveToPoint(targetX, targetY, 800);
+    pros::delay(300);
 
-    // Move backward 10 inches
+    // Move backward 14 inches
     x = chassis.getPose().x;
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
@@ -183,9 +189,9 @@ void redRight() {
     targetX = x - 14 * sin(angle);
     targetY = y - 14 * cos(angle);
 
-    chassis.moveToPoint(targetX, targetY, 2000,
+    chassis.moveToPoint(targetX, targetY, 800,
         {.forwards = false});
-    pros::delay(500);
+    pros::delay(300);
 
     // Move forward 10 inches again
     x = chassis.getPose().x;
@@ -195,10 +201,10 @@ void redRight() {
     targetX = x + 10 * sin(angle);
     targetY = y + 10 * cos(angle);
 
-    chassis.moveToPoint(targetX, targetY, 2000);
-    pros::delay(500);
+    chassis.moveToPoint(targetX, targetY, 800);
+    pros::delay(300);
 
-    // Move backward 10 inches again
+    // Move backward 14 inches again
     x = chassis.getPose().x;
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
@@ -206,9 +212,176 @@ void redRight() {
     targetX = x - 14 * sin(angle);
     targetY = y - 14 * cos(angle);
 
-    chassis.moveToPoint(targetX, targetY, 2000,
+    chassis.moveToPoint(targetX, targetY, 800,
         {.forwards = false});
+
+    pros::delay(300); 
+    //move forward 10 inches again 
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 10 * sin(angle);
+    targetY = y + 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 800);
+    pros::delay(400);
+   // Turn 45 degrees right 
+chassis.turnToHeading(-20, 1000);
+pros::delay(300); 
+intake.move_velocity(200);     
+pros::delay(1000); 
+// Move forward 5 inches in the new direction
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 7 * sin(angle);
+    targetY = y + 7 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 800);
+    pros::delay(200); 
+    intake.move_velocity(0); 
 }
+
+
+void redRight() {
+        /*int current_distance = distance_sensor.get();
+    
+    // Check if an object is closer than 150mm (approx 6 inches)
+    if (current_distance < 150) {
+        // Trigger an intake, stop the chassis, or switch states
+    }*/
+
+    chassis.setPose(0, 0, 0);
+
+    chassis.moveToPose(-0.08, 8.5, 0.54, 2000);
+    pros::delay(300);
+    cascade(-200, 500); 
+    pros::delay(300);
+    cascade(200, 300); 
+    pros::delay(300); 
+
+    intake.move_velocity(-200); 
+    pros::delay(1500); 
+    
+    intake.move_velocity(0); 
+    pros::delay(200); 
+
+    //cascade(-200, 800);
+    //pros::delay(300);
+
+    //cascade(200, 800);
+    //pros::delay(300);
+
+    chassis.moveToPose(0, 0, 0, 1000,
+        {.forwards = false, .earlyExitRange = 0.5});
+    pros::delay(300); 
+
+    // Turn right 60 degrees
+    chassis.turnToHeading(60, 1000);
+    pros::delay(300); 
+
+    // Move forward 10 inches
+    double x = chassis.getPose().x;
+    double y = chassis.getPose().y;
+    double angle = chassis.getPose().theta * M_PI / 180.0;
+
+    double targetX = x + 10 * sin(angle);
+    double targetY = y + 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 800);
+    pros::delay(300);
+
+    // Move backward 14 inches
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x - 14 * sin(angle);
+    targetY = y - 14 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 800,
+        {.forwards = false});
+    pros::delay(300);
+
+    // Move forward 10 inches again
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 10 * sin(angle);
+    targetY = y + 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 800);
+    pros::delay(300);
+
+    // Move backward 14 inches again
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x - 14 * sin(angle);
+    targetY = y - 14 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 800,
+        {.forwards = false});
+
+    pros::delay(300); 
+    //move forward 10 inches again 
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 10 * sin(angle);
+    targetY = y + 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 800);
+    pros::delay(300);
+   // Turn 50 degrees right
+chassis.turnToHeading(-48, 1000);
+pros::delay(300); 
+intake.move_velocity(200);     
+pros::delay(300); 
+// Move forward 7 inches in the new direction
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 7 * sin(angle);
+    targetY = y + 7 * cos(angle); 
+
+    chassis.moveToPoint(targetX, targetY, 1100); 
+    pros::delay(300); 
+    cascade(-200, 500); 
+    chassis.turnToHeading(-140, 600);
+    pros::delay(200); 
+    intake.move_velocity(0);
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 10 * sin(angle);
+    targetY = y + 10 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 1100);
+    pros::delay(300);
+
+
+    /*chassis.turnToHeading(-137, 1000);
+    pros::delay(200); 
+//move forward 5 in 
+     x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 5 * sin(angle);
+    targetY = y + 5 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 800);
+    pros::delay(200); */
+}
+
 
 /*void skills(){
     chassis.setPose(0, 0, 0);
@@ -227,9 +400,10 @@ void redRight() {
     pros::delay(1000);
 
     cascade(200, 800);
+    pros::delay(1000);  
 
     // Turn right 60 degrees
-    chassis.turnToHeading(-60, 1000);
+    chassis.turnToHeading(60, 2000);
     pros::delay(1000); 
 
     // Move forward 10 inches
@@ -240,10 +414,10 @@ void redRight() {
     double targetX = x + 10 * sin(angle);
     double targetY = y + 10 * cos(angle);
 
-    chassis.moveToPoint(targetX, targetY, 2000);
+    chassis.moveToPoint(targetX, targetY, 800);
     pros::delay(500);
 
-    // Move backward 10 inches
+    // Move backward 14 inches
     x = chassis.getPose().x;
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
@@ -251,7 +425,7 @@ void redRight() {
     targetX = x - 14 * sin(angle);
     targetY = y - 14 * cos(angle);
 
-    chassis.moveToPoint(targetX, targetY, 2000,
+    chassis.moveToPoint(targetX, targetY, 800,
         {.forwards = false});
     pros::delay(500);
 
@@ -263,10 +437,10 @@ void redRight() {
     targetX = x + 10 * sin(angle);
     targetY = y + 10 * cos(angle);
 
-    chassis.moveToPoint(targetX, targetY, 2000);
+    chassis.moveToPoint(targetX, targetY, 800);
     pros::delay(500);
 
-    // Move backward 10 inches again
+    // Move backward 14 inches again
     x = chassis.getPose().x;
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
@@ -274,34 +448,26 @@ void redRight() {
     targetX = x - 14 * sin(angle);
     targetY = y - 14 * cos(angle);
 
-    chassis.moveToPoint(targetX, targetY, 2000,
+    chassis.moveToPoint(targetX, targetY, 800,
         {.forwards = false});
-pros::delay(1000); 
-double angle = chassis.getPose().theta * M_PI / 180.0;
-double x = chassis.getPose().x;
-double y = chassis.getPose().y;
 
-chassis.moveToPoint(
-    x + 20 * sin(angle),
-    y + 20 * cos(angle),
-    3000,
-    {.forwards = true}
-);
-}*/
+    pros::delay(500); 
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
 
-/*void toggle_pin() {
-chassis.moveToPoint(11.73, 2.22, 1000, {.forwards = false, .earlyExitRange = 2});
-    chassis.turnToHeading(85, 1000);
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
-    chassis.moveToPoint(3, .36, 1000, {.forwards = true});
-    chassis.moveToPoint(-6, .36, 1000, {.forwards = false, .minSpeed = 80});
+    targetX = x + 20 * sin(angle);
+    targetY = y + 20 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 800);
+    pros::delay(500);
+}
 }*/
 
 void autonomous() {
     redRight();
     //redLeft(); // does one time
     //skills(); 
-    //toggle_pin(); 
 }
 
 /**
@@ -342,22 +508,31 @@ void opcontrol() {
         /*if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
         clawPiston.set_value(false);   // extend piston*/
          // Claw piston: L1 extends, L2 retracts
-        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+        /*if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
             clawPiston.set_value(false);  // Extend claw
         }
         else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
             clawPiston.set_value(true);   // Retract claw
+        }*/
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+            intake.move_velocity(200); 
         }
 
-        // Toggles motor: Button A
+        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+            intake.move_velocity(-200);
+        }
+        else {
+            intake.move_velocity(0);
+        }
+        /* Toggles motor: Button A
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
             toggles.move_velocity(200);
         }
         else {
             toggles.move_velocity(0);
-        }
+        }*/
 
-        // Cascade mechanism: R1 and R2
+        // Lift mechanism: R1 and R2
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
             cascade1.move_velocity(-CASCADE_SPEED);
             cascade2.move_velocity(-CASCADE_SPEED);
@@ -371,11 +546,9 @@ void opcontrol() {
             cascade2.move_velocity(0); 
         }
 
-
     cascade1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     cascade2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-
-
+    
         pros::delay(10);
     }
 
