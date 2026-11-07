@@ -352,10 +352,10 @@ pros::delay(300);
     targetY = y + 7 * cos(angle); 
 
     chassis.moveToPoint(targetX, targetY, 1100); 
-    pros::delay(300); 
+    pros::delay(500); 
     cascade(-200, 500); 
     chassis.turnToHeading(-140, 600);
-    pros::delay(200); 
+    pros::delay(300); 
     intake.move_velocity(0);
     x = chassis.getPose().x;
     y = chassis.getPose().y;
