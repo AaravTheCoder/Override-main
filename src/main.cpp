@@ -15,14 +15,95 @@ pros::Controller controller(pros::E_CONTROLLER_MASTER);
 // motor groups
 pros::MotorGroup leftMotors({20, 11}, pros::MotorGearset::blue);
 pros::MotorGroup rightMotors({-7, -2}, pros::MotorGearset::blue);
-pros::Motor leftGreen(15, pros::MotorGearset::green); 
+pros::Motor leftGreen (15, pros::MotorGearset::green); 
 pros::Motor rightGreen(-6, pros::MotorGearset::green); 
 
-//distance sensor port 12
-pros::Distance distanceSensor(12);
+//distance sensor ports
+pros::Distance frontSensor(4);
+pros::Distance backSensor(8);
+pros::Distance leftSensor(21);
+pros::Distance rightSensor(18);
 
+void printDistances() {
+    int front = frontSensor.get();
+    int back = backSensor.get();
+    int left = leftSensor.get();
+    int right = rightSensor.get();
+
+    printf("Front: %d mm | Back: %d mm | "
+           "Left: %d mm | Right: %d mm\n",
+           front, back, left, right);
+}
+/* Wall detection functions
+bool frontWallDetected(int target = 150) {
+    int distance = frontSensor.get();
+    return distance > 0 && distance <= target;
+}
+
+bool backWallDetected(int target = 150) {
+    int distance = backSensor.get();
+    return distance > 0 && distance <= target;
+}
+
+bool leftWallDetected(int target = 150) {
+    int distance = leftSensor.get();
+    return distance > 0 && distance <= target;
+}
+
+bool rightWallDetected(int target = 150) {
+    int distance = rightSensor.get();
+    return distance > 0 && distance <= target;
+}
+void approachFrontWall(int target = 150,
+                       int speed = 35,
+                       int timeout = 1200) {
+
+    int elapsed = 0;
+
+    while (elapsed < timeout) {
+        int distance = frontSensor.get();
+
+        if (distance > 0 &&
+            distance < 9999 &&
+            distance <= target) {
+            break;
+        }
+
+        chassis.tank(speed, speed);
+
+        pros::delay(10);
+        elapsed += 10;
+    }
+
+    chassis.tank(0, 0);
+}
+
+void approachBackWall(int target = 150,
+                      int speed = 35,
+                      int timeout = 1200) {
+
+    int elapsed = 0;
+
+    while (elapsed < timeout) {
+        int distance = backSensor.get();
+
+        if (distance > 0 &&
+            distance < 9999 &&
+            distance <= target) {
+            break;
+        }
+
+        chassis.tank(-speed, -speed);
+
+        pros::delay(10);
+        elapsed += 10;
+    }
+
+    chassis.tank(0, 0);
+}*/
 // Inertial Sensor on port 13
 pros::Imu imu(13); 
+
 // tracking wheels
 // horizontal tracking wheel encoder. Rotation sensor, port 8, not reversed
 pros::Rotation horizontalEnc(0);
@@ -42,7 +123,8 @@ int deadband(int value) {
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&leftMotors, // left motor group
                               &rightMotors, // right motor group
-                              // half motor group
+                              
+                               // half motor group
                               10, // 10 inch track width
                               lemlib::Omniwheel::NEW_275, // using new 2.75" omnis
                               360, // drivetrain rpm is 360
@@ -71,7 +153,7 @@ lemlib::ControllerSettings angularController(3.7, // proportional gain (kP)
                                              0 // maximum acceleration (slew)
 );
 // sensors for odometry
-lemlib::OdomSensors sensors(
+lemlib::OdomSensors sensors( 
     nullptr,      // vertical tracking wheel
     nullptr,        // no second vertical tracking wheel
     nullptr,        // horizontal tracking wheel
@@ -100,7 +182,11 @@ const int CASCADE_SPEED = 120;
 void initialize() {
     chassis.calibrate();
 
-pros::Task screenTask([]() {
+    cascade1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+    cascade2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+
+    pros::Task screenTask([]() {
+
     while (true) {
         lemlib::Pose pose = chassis.getPose();
 
@@ -110,8 +196,8 @@ pros::Task screenTask([]() {
         pros::screen::print(pros::E_TEXT_MEDIUM, 3, "Theta: %.2f", pose.theta);
 
         // Display distance sensor reading
-        int distance = distanceSensor.get_distance();
-        pros::screen::print(pros::E_TEXT_MEDIUM, 4, "Distance: %d mm", distance);
+       /* int distance = distanceSensor.get_distance();
+        pros::screen::print(pros::E_TEXT_MEDIUM, 4, "Distance: %d mm", distance);*/
 
         pros::delay(100);
     }
@@ -146,24 +232,29 @@ void cascade(float speed, int time) {
 }
 void redLeft() {
 
- chassis.setPose(0, 0, 0);
+chassis.setPose(0, 0, 0);
 
-    chassis.moveToPose(-0.08, 9, 0.54, 2000);
-    pros::delay(500);
-
-    cascade(-200, 300); 
-    pros::delay(300); 
-
+    chassis.moveToPose(-0.08, 8.5, 0.54, 2000);
+    pros::delay(300);
+    cascade(-200, 500); 
+    pros::delay(300);
     cascade(200, 300); 
     pros::delay(300); 
 
     intake.move_velocity(-200); 
-    pros::delay(1200); 
+    pros::delay(1500); 
     
     intake.move_velocity(0); 
     pros::delay(200); 
 
-    chassis.moveToPose(0, 0, 0, 1000,{.forwards = false, .earlyExitRange = 0.5});
+    //cascade(-200, 800);
+    //pros::delay(300);
+
+    //cascade(200, 800);
+    //pros::delay(300);
+
+    chassis.moveToPose(0, 0, 0, 1000,
+        {.forwards = false, .earlyExitRange = 0.5});
     pros::delay(300); 
 
     // Turn right 60 degrees
@@ -225,49 +316,65 @@ void redLeft() {
     targetY = y + 10 * cos(angle);
 
     chassis.moveToPoint(targetX, targetY, 800);
-    pros::delay(400);
-   // Turn 45 degrees right 
-chassis.turnToHeading(-20, 1000);
+    pros::delay(300);
+   // Turn 50 degrees right
+chassis.turnToHeading(36, 1000);
 pros::delay(300); 
 intake.move_velocity(200);     
-pros::delay(1000); 
-// Move forward 5 inches in the new direction
+pros::delay(300); 
+// Move forward 7 inches in the new direction
     x = chassis.getPose().x;
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
 
     targetX = x + 7 * sin(angle);
-    targetY = y + 7 * cos(angle);
+    targetY = y + 7 * cos(angle); 
 
-    chassis.moveToPoint(targetX, targetY, 800);
+    chassis.moveToPoint(targetX, targetY, 1100); 
+    pros::delay(500); 
+    cascade(-200, 500); 
+    chassis.turnToHeading(130, 650);
+    pros::delay(500); 
+    intake.move_velocity(0);
+    x = chassis.getPose().x;
+    y = chassis.getPose().y;
+    angle = chassis.getPose().theta * M_PI / 180.0;
+
+    targetX = x + 13 * sin(angle);
+    targetY = y + 13 * cos(angle);
+
+    chassis.moveToPoint(targetX, targetY, 1100);
+    pros::delay(300);
+    cascade(200, 500); 
     pros::delay(200); 
-    intake.move_velocity(0); 
+    intake.move_velocity(-200); 
 }
 
 
 void redRight() {
-        /*int current_distance = distance_sensor.get();
-    
+    int front = frontSensor.get();
+    int back = backSensor.get();
+    int left = leftSensor.get();
+    int right = rightSensor.get();
+
+
     // Check if an object is closer than 150mm (approx 6 inches)
-    if (current_distance < 150) {
+    if (front > 0 && front < 150) {
         // Trigger an intake, stop the chassis, or switch states
-    }*/
+    intake.move_velocity(0);
+    chassis.cancelMotion();
+    }
 
     chassis.setPose(0, 0, 0);
 
     chassis.moveToPose(-0.08, 8.5, 0.54, 2000);
-    pros::delay(300);
+    pros::delay(200);
     cascade(-200, 500); 
-    pros::delay(300);
-    cascade(200, 300); 
-    pros::delay(300); 
-
-    intake.move_velocity(-200); 
-    pros::delay(1500); 
-    
-    intake.move_velocity(0); 
+    pros::delay(200);
+    cascade(200, 500); 
     pros::delay(200); 
-
+    intake.move_velocity(200); 
+    pros::delay(2000); 
     //cascade(-200, 800);
     //pros::delay(300);
 
@@ -275,9 +382,10 @@ void redRight() {
     //pros::delay(300);
 
     chassis.moveToPose(0, 0, 0, 1000,
-        {.forwards = false, .earlyExitRange = 0.5});
+    {.forwards = false, .earlyExitRange = 0.5});
     pros::delay(300); 
-
+    intake.move_velocity(0); 
+    pros::delay(200); 
     // Turn right 60 degrees
     chassis.turnToHeading(60, 1000);
     pros::delay(300); 
@@ -337,13 +445,13 @@ void redRight() {
     targetY = y + 10 * cos(angle);
 
     chassis.moveToPoint(targetX, targetY, 800);
-    pros::delay(300);
-   // Turn 50 degrees right
-chassis.turnToHeading(-48, 1000);
-pros::delay(300); 
-intake.move_velocity(200);     
-pros::delay(300); 
-// Move forward 7 inches in the new direction
+    pros::delay(400);
+   // Turn 50 degrees righty
+    chassis.turnToHeading(-20, 1000);
+    pros::delay(300); 
+    intake.move_velocity(-200);     
+    pros::delay(300); 
+    // Move forward 7 inches in the new direction
     x = chassis.getPose().x;
     y = chassis.getPose().y;
     angle = chassis.getPose().theta * M_PI / 180.0;
@@ -351,11 +459,11 @@ pros::delay(300);
     targetX = x + 7 * sin(angle);
     targetY = y + 7 * cos(angle); 
 
-    chassis.moveToPoint(targetX, targetY, 1100); 
+    chassis.moveToPoint(targetX, targetY, 1100, {.maxSpeed = 50}); 
     pros::delay(500); 
-    cascade(-200, 500); 
-    chassis.turnToHeading(-140, 600);
-    pros::delay(300); 
+    cascade(-190, 500); 
+    chassis.turnToHeading(-135, 650);
+    pros::delay(500); 
     intake.move_velocity(0);
     x = chassis.getPose().x;
     y = chassis.getPose().y;
@@ -366,7 +474,9 @@ pros::delay(300);
 
     chassis.moveToPoint(targetX, targetY, 1100);
     pros::delay(300);
-
+    cascade(200, 500); 
+    pros::delay(200); 
+    intake.move_velocity(200); 
 
     /*chassis.turnToHeading(-137, 1000);
     pros::delay(200); 
@@ -476,6 +586,10 @@ void autonomous() {
 void opcontrol() {
     while (true) {
 
+         // Print all four distance sensor readings
+       // printDistances();
+
+
         // Controller
         int leftY = deadband(
             controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y)
@@ -515,11 +629,11 @@ void opcontrol() {
             clawPiston.set_value(true);   // Retract claw
         }*/
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-            intake.move_velocity(200); 
+            intake.move_velocity(-200); 
         }
 
         else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-            intake.move_velocity(-200);
+            intake.move_velocity(200);
         }
         else {
             intake.move_velocity(0);
@@ -533,25 +647,23 @@ void opcontrol() {
         }*/
 
         // Lift mechanism: R1 and R2
-        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-            cascade1.move_velocity(-CASCADE_SPEED);
-            cascade2.move_velocity(-CASCADE_SPEED);
-        }
-        else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-            cascade1.move_velocity(CASCADE_SPEED);
-            cascade2.move_velocity(CASCADE_SPEED);
-        }
-        else {
-            cascade1.move_velocity(0);
-            cascade2.move_velocity(0); 
-        }
+// Lift mechanism with anti-tip protection
 
-    cascade1.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    cascade2.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
-    
-        pros::delay(10);
-    }
-
+if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+    // Lower lift
+    cascade1.move_velocity(-CASCADE_SPEED);
+    cascade2.move_velocity(-CASCADE_SPEED);
 }
-
-
+else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+    // Raise lift
+    cascade1.move_velocity(CASCADE_SPEED);
+    cascade2.move_velocity(CASCADE_SPEED);
+}
+else {
+    // Stop lift
+    cascade1.move_velocity(0);
+    cascade2.move_velocity(0);
+}
+pros::delay(10); 
+}
+}
